@@ -1,0 +1,174 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Country Information Software</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #dfe9f3, #ffffff);
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      width: 220px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+
+    #loading {
+      color: blue;
+      margin-top: 15px;
+      display: none;
+    }
+
+    #result {
+      max-width: 420px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    #result:hover {
+      transform: scale(1.03);
+    }
+
+    img {
+      width: 160px;
+      margin: 15px 0;
+    }
+
+    p {
+      font-size: 16px;
+    }
+
+    a {
+      text-decoration: none;
+      color: blue;
+      font-weight: bold;
+    }
+
+    #error {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🌍 Country Information Software</h1>
+
+  <input type="text" id="countryInput" placeholder="Enter country name">
+  <button onclick="getCountry()">Search</button>
+
+  <p id="loading">Loading data...</p>
+
+  <div id="result">
+    <p id="error"></p>
+    <h2 id="name"></h2>
+    <img id="flag">
+    <p id="capital"></p>
+    <p id="population"></p>
+    <p id="region"></p>
+    <p id="currency"></p>
+    <p id="language"></p>
+    <p id="timezone"></p>
+    <p id="map"></p>
+  </div>
+
+  <script>
+    async function getCountry() {
+      const country = document.getElementById("countryInput").value.trim();
+      const loading = document.getElementById("loading");
+
+      
+      document.getElementById("error").textContent = "";
+      document.getElementById("name").textContent = "";
+      document.getElementById("flag").src = "";
+      document.getElementById("capital").textContent = "";
+      document.getElementById("population").textContent = "";
+      document.getElementById("region").textContent = "";
+      document.getElementById("currency").textContent = "";
+      document.getElementById("language").textContent = "";
+      document.getElementById("timezone").textContent = "";
+      document.getElementById("map").innerHTML = "";
+
+      if (country === "") {
+        document.getElementById("error").textContent = "Please enter country name";
+        return;
+      }
+
+      loading.style.display = "block";
+
+      try {
+        
+        const response = await fetch(
+          `https://restcountries.com/v3.1/name/${country}?fullText=true`
+        );
+
+        if (!response.ok) {
+          throw new Error("Country not found");
+        }
+
+        
+        const data = await response.json();
+        const c = data[0];
+
+        
+        document.getElementById("name").textContent = c.name.common;
+        document.getElementById("flag").src = c.flags.png;
+        document.getElementById("capital").textContent =
+          "🏛️ Capital: " + c.capital[0];
+        document.getElementById("population").textContent =
+          "👥 Population: " + c.population.toLocaleString();
+        document.getElementById("region").textContent =
+          "🌎 Region: " + c.region;
+
+        
+        const currencyCode = Object.keys(c.currencies)[0];
+        document.getElementById("currency").textContent =
+          "💰 Currency: " + c.currencies[currencyCode].name;
+
+        
+        const language = Object.values(c.languages)[0];
+        document.getElementById("language").textContent =
+          "🗣️ Language: " + language;
+
+        
+        document.getElementById("timezone").textContent =
+          "⏰ Time Zone: " + c.timezones[0];
+
+        
+        document.getElementById("map").innerHTML =
+          `🌍 <a href="${c.maps.googleMaps}" target="_blank">
+             View on Google Maps
+           </a>`;
+
+      } catch (error) {
+        document.getElementById("error").textContent =
+          "Country not found or network error";
+      } finally {
+        loading.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>
